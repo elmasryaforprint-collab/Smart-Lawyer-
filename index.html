@@ -1,0 +1,2568 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>المحامي الذكي - Smart Lawyer OS</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #1a4d2e;
+            --primary-light: #2d7a4a;
+            --secondary: #2c6e49;
+            --accent: #d4af37;
+            --accent-glow: #f5d76e;
+            --bg: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+            --card-bg: rgba(255, 255, 255, 0.1);
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --text: #ffffff;
+            --text-light: #b8c6db;
+            --border: rgba(255, 255, 255, 0.1);
+            --success: #4caf50;
+            --warning: #ff9800;
+            --danger: #f44336;
+            --shadow-3d: 0 8px 32px rgba(0, 0, 0, 0.3);
+            --glow: 0 0 20px rgba(212, 175, 55, 0.5);
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0px) rotateX(0deg);
+            }
+
+            50% {
+                transform: translateY(-10px) rotateX(2deg);
+            }
+        }
+
+        @keyframes glow-pulse {
+
+            0%,
+            100% {
+                box-shadow: 0 0 20px rgba(212, 175, 55, 0.3), 0 0 40px rgba(212, 175, 55, 0.1);
+            }
+
+            50% {
+                box-shadow: 0 0 30px rgba(212, 175, 55, 0.6), 0 0 60px rgba(212, 175, 55, 0.3);
+            }
+        }
+
+        @keyframes slide-in {
+            from {
+                opacity: 0;
+                transform: translateX(-30px) rotateY(-10deg);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0) rotateY(0deg);
+            }
+        }
+
+        @keyframes shimmer {
+            0% {
+                background-position: -1000px 0;
+            }
+
+            100% {
+                background-position: 1000px 0;
+            }
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            perspective: 1000px;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background:
+                radial-gradient(circle at 20% 50%, rgba(212, 175, 55, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(45, 122, 74, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            display: flex;
+            height: 100vh;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Sidebar with 3D effect */
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(135deg, rgba(26, 77, 46, 0.95) 0%, rgba(44, 110, 73, 0.95) 100%);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid rgba(212, 175, 55, 0.3);
+            color: white;
+            padding: 20px;
+            overflow-y: auto;
+            box-shadow: 5px 0 30px rgba(0, 0, 0, 0.5);
+            transform-style: preserve-3d;
+            position: relative;
+        }
+
+        .sidebar::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, transparent 30%, rgba(212, 175, 55, 0.05) 50%, transparent 70%);
+            background-size: 200% 200%;
+            animation: shimmer 3s infinite;
+            pointer-events: none;
+        }
+
+        .logo {
+            text-align: center;
+            padding: 25px 0;
+            border-bottom: 2px solid var(--accent);
+            margin-bottom: 30px;
+            animation: float 3s ease-in-out infinite;
+            transform-style: preserve-3d;
+        }
+
+        .logo h1 {
+            font-size: 28px;
+            color: var(--accent);
+            margin-bottom: 8px;
+            text-shadow: 0 0 20px rgba(212, 175, 55, 0.8), 0 0 40px rgba(212, 175, 55, 0.4);
+            animation: glow-pulse 2s ease-in-out infinite;
+        }
+
+        .logo p {
+            font-size: 13px;
+            opacity: 0.9;
+            color: var(--text-light);
+        }
+
+        .nav-item {
+            padding: 14px 18px;
+            margin: 10px 0;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transform-style: preserve-3d;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-item::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(212, 175, 55, 0.3) 0%, transparent 70%);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .nav-item:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .nav-item:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateX(10px) scale(1.05);
+            box-shadow: 0 8px 25px rgba(212, 175, 55, 0.3);
+            border-color: rgba(212, 175, 55, 0.5);
+        }
+
+        .nav-item.active {
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-glow) 100%);
+            color: var(--primary);
+            font-weight: bold;
+            transform: translateX(10px) scale(1.08);
+            box-shadow: 0 10px 30px rgba(212, 175, 55, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+            animation: glow-pulse 2s ease-in-out infinite;
+        }
+
+        .nav-item .badge {
+            margin-right: auto;
+            background: var(--danger);
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-size: 11px;
+            box-shadow: 0 0 15px rgba(244, 67, 54, 0.6);
+            animation: glow-pulse 1.5s ease-in-out infinite;
+        }
+
+        /* Main Content with 3D cards */
+        .main-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 35px;
+            background: transparent;
+        }
+
+        .header {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            padding: 25px 35px;
+            border-radius: 20px;
+            box-shadow: var(--shadow-3d), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            margin-bottom: 35px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid var(--border);
+            transform-style: preserve-3d;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(212, 175, 55, 0.1) 0%, transparent 70%);
+            animation: rotate-3d 20s linear infinite;
+        }
+
+        @keyframes rotate-3d {
+            from {
+                transform: rotateY(0deg);
+            }
+
+            to {
+                transform: rotateY(360deg);
+            }
+        }
+
+        .header:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+
+        .header h2 {
+            color: var(--accent);
+            text-shadow: 0 0 15px rgba(212, 175, 55, 0.5);
+            position: relative;
+            z-index: 1;
+        }
+
+        .notifications {
+            position: relative;
+            cursor: pointer;
+            z-index: 1;
+            transition: transform 0.3s ease;
+        }
+
+        .notifications:hover {
+            transform: scale(1.2) rotate(15deg);
+        }
+
+        .notifications .icon {
+            font-size: 28px;
+            color: var(--accent);
+            filter: drop-shadow(0 0 10px rgba(212, 175, 55, 0.6));
+        }
+
+        .notifications .count {
+            position: absolute;
+            top: -8px;
+            left: -8px;
+            background: linear-gradient(135deg, var(--danger) 0%, #ff6b6b 100%);
+            color: white;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: bold;
+            box-shadow: 0 0 20px rgba(244, 67, 54, 0.8);
+            animation: glow-pulse 1.5s ease-in-out infinite;
+        }
+
+        /* 3D Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 25px;
+            margin-bottom: 35px;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: var(--shadow-3d), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--border);
+            border-right: 4px solid var(--accent);
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform-style: preserve-3d;
+            position: relative;
+            overflow: hidden;
+            animation: slide-in 0.6s ease-out;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .stat-card:hover::before {
+            left: 100%;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-15px) rotateX(5deg) scale(1.05);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5),
+                0 0 40px rgba(212, 175, 55, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            border-right-color: var(--accent-glow);
+        }
+
+        .stat-card h3 {
+            font-size: 15px;
+            color: var(--text-light);
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-card .number {
+            font-size: 42px;
+            font-weight: bold;
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-glow) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 30px rgba(212, 175, 55, 0.5);
+        }
+
+        /* Content Sections */
+        .section {
+            display: none;
+            animation: slide-in 0.5s ease-out;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: var(--shadow-3d), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            margin-bottom: 25px;
+            border: 1px solid var(--border);
+            transition: all 0.4s ease;
+            transform-style: preserve-3d;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 18px;
+            border-bottom: 2px solid rgba(212, 175, 55, 0.3);
+        }
+
+        .card-header h3 {
+            color: var(--accent);
+            font-size: 22px;
+            text-shadow: 0 0 15px rgba(212, 175, 55, 0.4);
+        }
+
+        /* 3D Buttons */
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+            transform-style: preserve-3d;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0) scale(0.98);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 8px 25px rgba(26, 77, 46, 0.5), 0 0 20px rgba(45, 122, 74, 0.3);
+        }
+
+        .btn-accent {
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-glow) 100%);
+            color: var(--primary);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .btn-accent:hover {
+            box-shadow: 0 8px 25px rgba(212, 175, 55, 0.5), 0 0 20px rgba(245, 215, 110, 0.4);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, var(--danger) 0%, #ff6b6b 100%);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-danger:hover {
+            box-shadow: 0 8px 25px rgba(244, 67, 54, 0.5), 0 0 20px rgba(255, 107, 107, 0.4);
+        }
+
+        .btn-sm {
+            padding: 8px 16px;
+            font-size: 12px;
+        }
+
+        /* Glassmorphism Forms */
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            color: var(--text);
+            font-weight: 600;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 14px 18px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            font-size: 14px;
+            font-family: inherit;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            color: var(--text);
+            transition: all 0.3s ease;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.4), inset 0 2px 5px rgba(0, 0, 0, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .form-group textarea {
+            min-height: 130px;
+            resize: vertical;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 22px;
+        }
+
+        /* 3D Table */
+        .table-container {
+            overflow-x: auto;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+        table th,
+        table td {
+            padding: 15px;
+            text-align: right;
+            border-bottom: 1px solid var(--border);
+        }
+
+        table th {
+            background: rgba(212, 175, 55, 0.2);
+            color: var(--accent);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 13px;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            backdrop-filter: blur(10px);
+        }
+
+        table tr {
+            transition: all 0.3s ease;
+        }
+
+        table tr:hover {
+            background: rgba(212, 175, 55, 0.1);
+            transform: scale(1.01);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .status-badge {
+            padding: 6px 14px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .status-badge:hover {
+            transform: scale(1.1);
+        }
+
+        .status-active {
+            background: linear-gradient(135deg, #4caf50 0%, #66bb6a 100%);
+            color: white;
+            box-shadow: 0 0 15px rgba(76, 175, 80, 0.5);
+        }
+
+        .status-pending {
+            background: linear-gradient(135deg, #ff9800 0%, #ffa726 100%);
+            color: white;
+            box-shadow: 0 0 15px rgba(255, 152, 0, 0.5);
+        }
+
+        .status-closed {
+            background: rgba(255, 255, 255, 0.2);
+            color: var(--text-light);
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.1);
+        }
+
+        /* 3D Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(15px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            perspective: 1500px;
+        }
+
+        .modal.active {
+            display: flex;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            backdrop-filter: blur(40px);
+            padding: 40px;
+            border-radius: 25px;
+            max-width: 650px;
+            width: 90%;
+            max-height: 85vh;
+            overflow-y: auto;
+            border: 1px solid var(--border);
+            box-shadow: 0 40px 100px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            transform: scale(0.8) rotateX(-15deg);
+            opacity: 0;
+            animation: modalPop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes modalPop {
+            to {
+                transform: scale(1) rotateX(0deg);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid rgba(212, 175, 55, 0.2);
+        }
+
+        .modal-header h3 {
+            color: var(--accent);
+            text-shadow: 0 0 15px rgba(212, 175, 55, 0.4);
+        }
+
+        .close-modal {
+            cursor: pointer;
+            font-size: 28px;
+            color: var(--text-light);
+            transition: all 0.3s ease;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .close-modal:hover {
+            color: var(--danger);
+            background: rgba(244, 67, 54, 0.15);
+            transform: rotate(90deg) scale(1.1);
+        }
+
+        /* 3D Activity Items */
+        .activity-item {
+            padding: 20px;
+            border-right: 5px solid var(--accent);
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(5px);
+            border-radius: 15px;
+            margin-bottom: 15px;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 1px solid var(--border);
+            transform-style: preserve-3d;
+        }
+
+        .activity-item:hover {
+            transform: translateX(10px) translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3), 0 0 20px rgba(212, 175, 55, 0.1);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .activity-item .time {
+            font-size: 13px;
+            color: var(--text-light);
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .activity-item .description {
+            color: var(--text);
+            font-weight: 500;
+        }
+
+        .activity-warning {
+            border-right-color: var(--warning);
+        }
+
+        .activity-danger {
+            border-right-color: var(--danger);
+        }
+
+        /* 3D Voice Recording */
+        .voice-controls {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            margin: 30px 0;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 20px;
+        }
+
+        .record-btn {
+            width: 75px;
+            height: 75px;
+            border-radius: 50%;
+            border: none;
+            background: linear-gradient(135deg, var(--danger) 0%, #ff4b2b 100%);
+            color: white;
+            font-size: 30px;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 10px 30px rgba(244, 67, 54, 0.4);
+        }
+
+        .record-btn:hover {
+            transform: scale(1.15) rotate(10deg);
+            box-shadow: 0 15px 40px rgba(244, 67, 54, 0.6);
+        }
+
+        .record-btn.recording {
+            animation: pulse-record 1.2s infinite;
+        }
+
+        @keyframes pulse-record {
+            0% {
+                box-shadow: 0 0 0 0 rgba(244, 67, 54, 0.7);
+            }
+
+            70% {
+                box-shadow: 0 0 0 20px rgba(244, 67, 54, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(244, 67, 54, 0);
+            }
+        }
+
+        /* 3D Notification Panel */
+        .notification-panel {
+            position: fixed;
+            top: 100px;
+            left: 40px;
+            width: 400px;
+            background: var(--card-bg);
+            backdrop-filter: blur(40px);
+            border-radius: 25px;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            display: none;
+            max-height: 550px;
+            overflow-y: auto;
+            z-index: 999;
+            border: 1px solid var(--border);
+            transform: translateY(-20px);
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .notification-panel.active {
+            display: block;
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .notification-item {
+            padding: 20px;
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .notification-item::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.05), transparent);
+            transform: translateX(-100%);
+        }
+
+        .notification-item:hover::after {
+            transform: translateX(100%);
+            transition: transform 0.6s ease;
+        }
+
+        .notification-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+            padding-right: 25px;
+        }
+
+        .notification-item.unread {
+            background: rgba(212, 175, 55, 0.1);
+            border-right: 4px solid var(--accent);
+        }
+
+        /* 3D Search Box */
+        .search-box {
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 16px 25px;
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            font-size: 15px;
+            background: rgba(255, 255, 255, 0.07);
+            backdrop-filter: blur(10px);
+            color: white;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--accent);
+            background: rgba(255, 255, 255, 0.12);
+            box-shadow: 0 0 30px rgba(212, 175, 55, 0.2), inset 0 2px 10px rgba(0, 0, 0, 0.2);
+            transform: translateY(-3px);
+        }
+
+        /* 3D Timeline */
+        .timeline {
+            position: relative;
+            padding-right: 40px;
+            padding-bottom: 20px;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            right: 0;
+            top: 10px;
+            bottom: 10px;
+            width: 3px;
+            background: linear-gradient(to bottom, var(--accent), transparent);
+            border-radius: 5px;
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-bottom: 30px;
+            animation: slide-in 0.5s ease-out backwards;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            right: -8px;
+            top: 0;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--bg);
+            border: 4px solid var(--accent);
+            box-shadow: 0 0 15px var(--accent);
+            z-index: 2;
+            transition: all 0.3s ease;
+        }
+
+        .timeline-item:hover::before {
+            transform: scale(1.3);
+            background: var(--accent);
+            box-shadow: 0 0 25px var(--accent);
+        }
+
+        .timeline-content {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            border-radius: 18px;
+            border: 1px solid var(--border);
+            margin-right: 15px;
+            transition: all 0.4s ease;
+            box-shadow: var(--shadow-3d);
+        }
+
+        .timeline-content:hover {
+            transform: translateX(-10px) translateY(-5px);
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--accent);
+        }
+
+        .timeline-content .date {
+            font-size: 13px;
+            color: var(--accent);
+            font-weight: bold;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        /* Custom 3D Scrollbar */
+        ::-webkit-scrollbar {
+            width: 12px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(to bottom, var(--accent), var(--primary-light));
+            border-radius: 10px;
+            border: 3px solid rgba(0, 0, 0, 0.3);
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.3);
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(to bottom, var(--accent-glow), var(--accent));
+        }
+
+        /* Interactive Light Notice Glows */
+        .interactive-glow {
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            background: radial-gradient(circle, var(--accent) 0%, transparent 70%);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 100;
+            mix-blend-mode: screen;
+            transition: opacity 0.3s;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="logo">
+                <h1>⚖️ المحامي الذكي</h1>
+                <p>Smart Lawyer OS</p>
+            </div>
+            <nav>
+                <div class="nav-item active" onclick="showSection('dashboard')">
+                    📊 لوحة التحكم
+                </div>
+                <div class="nav-item" onclick="showSection('cases')">
+                    📁 القضايا
+                </div>
+                <div class="nav-item" onclick="showSection('sessions')">
+                    📅 الجلسات
+                </div>
+                <div class="nav-item" onclick="showSection('clients')">
+                    👥 العملاء
+                </div>
+                <div class="nav-item" onclick="showSection('reports')">
+                    📝 التقارير
+                </div>
+                <div class="nav-item" onclick="showSection('voice')">
+                    🎙️ تقارير صوتية
+                </div>
+                <div class="nav-item" onclick="showSection('activity')">
+                    📊 سجل الأنشطة
+                </div>
+                <div class="nav-item" onclick="showSection('settings')">
+                    ⚙️ الإعدادات
+                </div>
+            </nav>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="header">
+                <h2 id="page-title">لوحة التحكم</h2>
+                <div class="notifications" onclick="toggleNotifications()">
+                    <span class="icon">🔔</span>
+                    <span class="count" id="notif-count">0</span>
+                </div>
+            </div>
+
+            <!-- Notification Panel -->
+            <div class="notification-panel" id="notification-panel">
+                <div style="padding: 15px; border-bottom: 2px solid var(--border);">
+                    <h3 style="color: var(--primary);">التنبيهات</h3>
+                </div>
+                <div id="notifications-list"></div>
+            </div>
+
+            <!-- Dashboard Section -->
+            <div class="section active" id="dashboard">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3>إجمالي القضايا</h3>
+                        <div class="number" id="total-cases">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>قضايا نشطة</h3>
+                        <div class="number" id="active-cases">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>جلسات قادمة</h3>
+                        <div class="number" id="upcoming-sessions">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>العملاء</h3>
+                        <div class="number" id="total-clients">0</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3>الجلسات القادمة</h3>
+                    </div>
+                    <div id="upcoming-sessions-list"></div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3>آخر الأنشطة</h3>
+                    </div>
+                    <div id="recent-activities"></div>
+                </div>
+            </div>
+
+            <!-- Cases Section -->
+            <div class="section" id="cases">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>إدارة القضايا</h3>
+                        <button class="btn btn-primary" onclick="openModal('add-case-modal')">
+                            ➕ إضافة قضية جديدة
+                        </button>
+                    </div>
+                    <div class="search-box">
+                        <input type="text" placeholder="🔍 البحث عن قضية..." onkeyup="searchCases(this.value)">
+                    </div>
+                    <div class="table-container">
+                        <table id="cases-table">
+                            <thead>
+                                <tr>
+                                    <th>رقم القضية</th>
+                                    <th>نوع القضية</th>
+                                    <th>العميل</th>
+                                    <th>المحكمة</th>
+                                    <th>الحالة</th>
+                                    <th>إجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="cases-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sessions Section -->
+            <div class="section" id="sessions">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>الجلسات والمواعيد</h3>
+                        <button class="btn btn-primary" onclick="openModal('add-session-modal')">
+                            ➕ إضافة جلسة
+                        </button>
+                    </div>
+                    <div id="sessions-list"></div>
+                </div>
+            </div>
+
+            <!-- Clients Section -->
+            <div class="section" id="clients">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>العملاء</h3>
+                        <button class="btn btn-primary" onclick="openModal('add-client-modal')">
+                            ➕ إضافة عميل
+                        </button>
+                    </div>
+                    <div class="search-box">
+                        <input type="text" placeholder="🔍 البحث عن عميل..." onkeyup="searchClients(this.value)">
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>الاسم</th>
+                                    <th>رقم الهاتف</th>
+                                    <th>البريد الإلكتروني</th>
+                                    <th>عدد القضايا</th>
+                                    <th>إجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="clients-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reports Section -->
+            <div class="section" id="reports">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>التقارير</h3>
+                    </div>
+                    <div class="form-row">
+                        <button class="btn btn-accent" onclick="generateReport('cases')">
+                            📄 تقرير القضايا
+                        </button>
+                        <button class="btn btn-accent" onclick="generateReport('sessions')">
+                            📄 تقرير الجلسات
+                        </button>
+                        <button class="btn btn-accent" onclick="generateReport('activity')">
+                            📄 تقرير الأنشطة
+                        </button>
+                        <button class="btn btn-accent" onclick="generateReport('monthly')">
+                            📄 تقرير شهري
+                        </button>
+                    </div>
+                    <hr style="margin: 20px 0;">
+                    <h4 style="color: var(--primary); margin-bottom: 15px;">طباعة التقارير</h4>
+                    <div class="form-row">
+                        <button class="btn btn-primary" onclick="printReport('cases')">
+                            🖨️ طباعة تقرير القضايا
+                        </button>
+                        <button class="btn btn-primary" onclick="printReport('sessions')">
+                            🖨️ طباعة تقرير الجلسات
+                        </button>
+                        <button class="btn btn-primary" onclick="printReport('clients')">
+                            🖨️ طباعة تقرير العملاء
+                        </button>
+                        <button class="btn btn-primary" onclick="printReport('activity')">
+                            🖨️ طباعة سجل الأنشطة
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Voice Reports Section -->
+            <div class="section" id="voice">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>التقارير الصوتية</h3>
+                    </div>
+                    <p style="color: var(--text-light); margin-bottom: 20px;">
+                        سجل تقريرك الصوتي وسيتم تحويله تلقائياً إلى نص قانوني
+                    </p>
+                    <div class="voice-controls">
+                        <button class="record-btn" id="record-btn" onclick="toggleRecording()">
+                            🎙️
+                        </button>
+                        <span id="recording-status">اضغط للتسجيل</span>
+                    </div>
+                    <div class="form-group">
+                        <label>النص المسجل:</label>
+                        <textarea id="voice-text" placeholder="سيظهر النص هنا بعد التسجيل..."
+                            oninput="autoConvertToLegal()"></textarea>
+                        <button class="btn btn-accent" style="margin-top: 10px;" onclick="convertToLegal()">
+                            🔄 تحويل إلى لغة قانونية
+                        </button>
+                    </div>
+                    <div class="form-group">
+                        <label>الصياغة القانونية:</label>
+                        <textarea id="legal-text" placeholder="الصياغة القانونية الرسمية..."></textarea>
+                    </div>
+                    <button class="btn btn-primary" onclick="saveVoiceReport()">
+                        💾 حفظ التقرير
+                    </button>
+                </div>
+            </div>
+
+            <!-- Activity Log Section -->
+            <div class="section" id="activity">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>سجل الأنشطة</h3>
+                    </div>
+                    <div id="activity-log"></div>
+                </div>
+            </div>
+
+            <!-- Settings Section -->
+            <div class="section" id="settings">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>الإعدادات</h3>
+                    </div>
+                    <div class="form-group">
+                        <label>اسم المكتب:</label>
+                        <input type="text" id="office-name" placeholder="مكتب المحاماة">
+                    </div>
+                    <div class="form-group">
+                        <label>عنوان المكتب:</label>
+                        <input type="text" id="office-address" placeholder="العنوان">
+                    </div>
+                    <div class="form-group">
+                        <label>رقم الهاتف:</label>
+                        <input type="text" id="office-phone" placeholder="رقم الهاتف">
+                    </div>
+                    <button class="btn btn-primary" onclick="saveSettings()">
+                        💾 حفظ الإعدادات
+                    </button>
+                    <hr style="margin: 30px 0;">
+                    <button class="btn btn-danger" onclick="exportData()">
+                        📥 تصدير البيانات
+                    </button>
+                    <button class="btn btn-primary" onclick="document.getElementById('import-file').click()">
+                        📤 استيراد البيانات
+                    </button>
+                    <input type="file" id="import-file" style="display: none;" onchange="importData(event)">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Case Modal -->
+    <div class="modal" id="add-case-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>إضافة قضية جديدة</h3>
+                <span class="close-modal" onclick="closeModal('add-case-modal')">✖</span>
+            </div>
+            <form onsubmit="addCase(event)">
+                <div class="form-group">
+                    <label>رقم القضية:</label>
+                    <input type="text" id="case-number" required>
+                </div>
+                <div class="form-group">
+                    <label>نوع القضية:</label>
+                    <select id="case-type" required>
+                        <option value="">اختر نوع القضية</option>
+                        <option value="جنائي">جنائي</option>
+                        <option value="مدني">مدني</option>
+                        <option value="أحوال شخصية">أحوال شخصية</option>
+                        <option value="تجاري">تجاري</option>
+                        <option value="إداري">إداري</option>
+                        <option value="عمالي">عمالي</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>العميل:</label>
+                    <select id="case-client" required>
+                        <option value="">اختر العميل</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>المحكمة:</label>
+                    <input type="text" id="case-court" required>
+                </div>
+                <div class="form-group">
+                    <label>الحالة:</label>
+                    <select id="case-status" required>
+                        <option value="نشطة">نشطة</option>
+                        <option value="معلقة">معلقة</option>
+                        <option value="مغلقة">مغلقة</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>ملاحظات:</label>
+                    <textarea id="case-notes"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">حفظ القضية</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Session Modal -->
+    <div class="modal" id="add-session-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>إضافة جلسة</h3>
+                <span class="close-modal" onclick="closeModal('add-session-modal')">✖</span>
+            </div>
+            <form onsubmit="addSession(event)">
+                <div class="form-group">
+                    <label>القضية:</label>
+                    <select id="session-case" required>
+                        <option value="">اختر القضية</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>تاريخ الجلسة:</label>
+                    <input type="date" id="session-date" required>
+                </div>
+                <div class="form-group">
+                    <label>وقت الجلسة:</label>
+                    <input type="time" id="session-time" required>
+                </div>
+                <div class="form-group">
+                    <label>ملاحظات:</label>
+                    <textarea id="session-notes"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">حفظ الجلسة</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Client Modal -->
+    <div class="modal" id="add-client-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>إضافة عميل</h3>
+                <span class="close-modal" onclick="closeModal('add-client-modal')">✖</span>
+            </div>
+            <form onsubmit="addClient(event)">
+                <div class="form-group">
+                    <label>الاسم:</label>
+                    <input type="text" id="client-name" required>
+                </div>
+                <div class="form-group">
+                    <label>رقم الهاتف:</label>
+                    <input type="tel" id="client-phone" required>
+                </div>
+                <div class="form-group">
+                    <label>البريد الإلكتروني:</label>
+                    <input type="email" id="client-email">
+                </div>
+                <div class="form-group">
+                    <label>العنوان:</label>
+                    <textarea id="client-address"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">حفظ العميل</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Case Details Modal -->
+    <div class="modal" id="case-details-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>تفاصيل القضية</h3>
+                <span class="close-modal" onclick="closeModal('case-details-modal')">✖</span>
+            </div>
+            <div id="case-details-content"></div>
+        </div>
+    </div>
+
+    <!-- Edit Case Modal -->
+    <div class="modal" id="edit-case-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>تعديل القضية</h3>
+                <span class="close-modal" onclick="closeModal('edit-case-modal')">✖</span>
+            </div>
+            <form onsubmit="updateCase(event)">
+                <input type="hidden" id="edit-case-id">
+                <div class="form-group">
+                    <label>رقم القضية:</label>
+                    <input type="text" id="edit-case-number" required>
+                </div>
+                <div class="form-group">
+                    <label>نوع القضية:</label>
+                    <select id="edit-case-type" required>
+                        <option value="">اختر نوع القضية</option>
+                        <option value="جنائي">جنائي</option>
+                        <option value="مدني">مدني</option>
+                        <option value="أحوال شخصية">أحوال شخصية</option>
+                        <option value="تجاري">تجاري</option>
+                        <option value="إداري">إداري</option>
+                        <option value="عمالي">عمالي</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>العميل:</label>
+                    <select id="edit-case-client" required>
+                        <option value="">اختر العميل</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>المحكمة:</label>
+                    <input type="text" id="edit-case-court" required>
+                </div>
+                <div class="form-group">
+                    <label>الحالة:</label>
+                    <select id="edit-case-status" required>
+                        <option value="نشطة">نشطة</option>
+                        <option value="معلقة">معلقة</option>
+                        <option value="مغلقة">مغلقة</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>ملاحظات:</label>
+                    <textarea id="edit-case-notes"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">حفظ التعديلات</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Client Modal -->
+    <div class="modal" id="edit-client-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>تعديل بيانات العميل</h3>
+                <span class="close-modal" onclick="closeModal('edit-client-modal')">✖</span>
+            </div>
+            <form onsubmit="updateClient(event)">
+                <input type="hidden" id="edit-client-id">
+                <div class="form-group">
+                    <label>الاسم:</label>
+                    <input type="text" id="edit-client-name" required>
+                </div>
+                <div class="form-group">
+                    <label>رقم الهاتف:</label>
+                    <input type="tel" id="edit-client-phone" required>
+                </div>
+                <div class="form-group">
+                    <label>البريد الإلكتروني:</label>
+                    <input type="email" id="edit-client-email">
+                </div>
+                <div class="form-group">
+                    <label>العنوان:</label>
+                    <textarea id="edit-client-address"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">حفظ التعديلات</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script>
+        // Data Storage
+        let cases = JSON.parse(localStorage.getItem('cases')) || [];
+        let clients = JSON.parse(localStorage.getItem('clients')) || [];
+        let sessions = JSON.parse(localStorage.getItem('sessions')) || [];
+        let activities = JSON.parse(localStorage.getItem('activities')) || [];
+        let notifications = JSON.parse(localStorage.getItem('notifications')) || [];
+        let settings = JSON.parse(localStorage.getItem('settings')) || {};
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function () {
+            loadDashboard();
+            loadCases();
+            loadClients();
+            loadSessions();
+            loadActivities();
+            loadNotifications();
+            loadSettings();
+            checkUpcomingSessions();
+            initInteractiveEffects();
+        });
+
+        function initInteractiveEffects() {
+            // Mouse Follow Glow
+            const glow = document.createElement('div');
+            glow.className = 'interactive-glow';
+            document.body.appendChild(glow);
+
+            document.addEventListener('mousemove', (e) => {
+                glow.style.opacity = '1';
+                glow.style.left = e.pageX - 50 + 'px';
+                glow.style.top = e.pageY - 50 + 'px';
+
+                // 3D Tilt Effect for Cards
+                const cards = document.querySelectorAll('.stat-card, .card, .activity-item');
+                cards.forEach(card => {
+                    const rect = card.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+
+                    if (x > 0 && x < rect.width && y > 0 && y < rect.height) {
+                        const centerX = rect.width / 2;
+                        const centerY = rect.height / 2;
+                        const rotateX = (y - centerY) / 10;
+                        const rotateY = (centerX - x) / 10;
+                        card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-5px) scale(1.02)`;
+                    } else {
+                        card.style.transform = '';
+                    }
+                });
+            });
+
+            document.addEventListener('mouseleave', () => {
+                glow.style.opacity = '0';
+            });
+
+            // Interaction light notices on clicks
+            document.addEventListener('click', (e) => {
+                const clickGlow = document.createElement('div');
+                clickGlow.className = 'interactive-glow';
+                clickGlow.style.width = '150px';
+                clickGlow.style.height = '150px';
+                clickGlow.style.background = 'radial-gradient(circle, var(--accent-glow) 0%, transparent 70%)';
+                clickGlow.style.left = e.pageX - 75 + 'px';
+                clickGlow.style.top = e.pageY - 75 + 'px';
+                clickGlow.style.opacity = '0.6';
+                clickGlow.style.transition = 'all 0.6s ease-out';
+                document.body.appendChild(clickGlow);
+
+                setTimeout(() => {
+                    clickGlow.style.transform = 'scale(2)';
+                    clickGlow.style.opacity = '0';
+                    setTimeout(() => clickGlow.remove(), 600);
+                }, 10);
+            });
+        }
+
+        // Navigation
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+            const targetSection = document.getElementById(sectionId);
+            if (targetSection) {
+                targetSection.classList.add('active');
+                targetSection.style.animation = 'none';
+                targetSection.offsetHeight; // trigger reflow
+                targetSection.style.animation = 'slide-in 0.5s ease-out';
+            }
+
+            // Find and activate nav item
+            const navItems = document.querySelectorAll('.nav-item');
+            navItems.forEach(item => {
+                if (item.getAttribute('onclick') && item.getAttribute('onclick').includes(sectionId)) {
+                    item.classList.add('active');
+                }
+            });
+
+            const titles = {
+                'dashboard': 'لوحة التحكم',
+                'cases': 'القضايا',
+                'sessions': 'الجلسات',
+                'clients': 'العملاء',
+                'reports': 'التقارير',
+                'voice': 'التقارير الصوتية',
+                'activity': 'سجل الأنشطة',
+                'settings': 'الإعدادات'
+            };
+            document.getElementById('page-title').textContent = titles[sectionId] || 'المحامي الذكي';
+        }
+
+        // Modal Functions
+        function openModal(modalId) {
+            const modal = document.getElementById(modalId);
+            modal.style.display = 'flex';
+            setTimeout(() => modal.classList.add('active'), 10);
+
+            if (modalId === 'add-case-modal') {
+                populateClientSelect();
+            } else if (modalId === 'add-session-modal') {
+                populateCaseSelect();
+            }
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            modal.classList.remove('active');
+            setTimeout(() => {
+                modal.style.display = 'none';
+            }, 300);
+        }
+
+        // Cases Management
+        function addCase(event) {
+            event.preventDefault();
+            const newCase = {
+                id: Date.now(),
+                number: document.getElementById('case-number').value,
+                type: document.getElementById('case-type').value,
+                clientId: document.getElementById('case-client').value,
+                court: document.getElementById('case-court').value,
+                status: document.getElementById('case-status').value,
+                notes: document.getElementById('case-notes').value,
+                createdAt: new Date().toISOString(),
+                timeline: []
+            };
+
+            cases.push(newCase);
+            localStorage.setItem('cases', JSON.stringify(cases));
+
+            addActivity('إضافة قضية', `تم إضافة القضية رقم ${newCase.number}`, 'success');
+
+            closeModal('add-case-modal');
+            event.target.reset();
+            loadCases();
+            loadDashboard();
+        }
+
+        function loadCases() {
+            const tbody = document.getElementById('cases-tbody');
+            tbody.innerHTML = '';
+
+            cases.forEach(c => {
+                const client = clients.find(cl => cl.id == c.clientId);
+                const statusClass = c.status === 'نشطة' ? 'status-active' :
+                    c.status === 'معلقة' ? 'status-pending' : 'status-closed';
+
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${c.number}</td>
+                        <td>${c.type}</td>
+                        <td>${client ? client.name : '-'}</td>
+                        <td>${c.court}</td>
+                        <td><span class="status-badge ${statusClass}">${c.status}</span></td>
+                        <td>
+                            <button class="btn btn-sm btn-primary" onclick="viewCase(${c.id})">عرض</button>
+                            <button class="btn btn-sm btn-accent" onclick="editCase(${c.id})">تعديل</button>
+                            <button class="btn btn-sm btn-danger" onclick="deleteCase(${c.id})">حذف</button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function searchCases(query) {
+            const tbody = document.getElementById('cases-tbody');
+            const filtered = cases.filter(c =>
+                c.number.includes(query) ||
+                c.type.includes(query) ||
+                c.court.includes(query)
+            );
+
+            tbody.innerHTML = '';
+            filtered.forEach(c => {
+                const client = clients.find(cl => cl.id == c.clientId);
+                const statusClass = c.status === 'نشطة' ? 'status-active' :
+                    c.status === 'معلقة' ? 'status-pending' : 'status-closed';
+
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${c.number}</td>
+                        <td>${c.type}</td>
+                        <td>${client ? client.name : '-'}</td>
+                        <td>${c.court}</td>
+                        <td><span class="status-badge ${statusClass}">${c.status}</span></td>
+                        <td>
+                            <button class="btn btn-sm btn-primary" onclick="viewCase(${c.id})">عرض</button>
+                            <button class="btn btn-sm btn-accent" onclick="editCase(${c.id})">تعديل</button>
+                            <button class="btn btn-sm btn-danger" onclick="deleteCase(${c.id})">حذف</button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function viewCase(caseId) {
+            const caseData = cases.find(c => c.id === caseId);
+            const client = clients.find(cl => cl.id == caseData.clientId);
+            const caseSessions = sessions.filter(s => s.caseId == caseId);
+
+            let content = `
+                <div style="margin-bottom: 20px;">
+                    <p><strong>رقم القضية:</strong> ${caseData.number}</p>
+                    <p><strong>النوع:</strong> ${caseData.type}</p>
+                    <p><strong>العميل:</strong> ${client ? client.name : '-'}</p>
+                    <p><strong>المحكمة:</strong> ${caseData.court}</p>
+                    <p><strong>الحالة:</strong> ${caseData.status}</p>
+                    <p><strong>الملاحظات:</strong> ${caseData.notes || '-'}</p>
+                </div>
+                <h4 style="color: var(--primary); margin: 20px 0 10px;">الجلسات:</h4>
+            `;
+
+            if (caseSessions.length > 0) {
+                caseSessions.forEach(s => {
+                    content += `
+                        <div class="activity-item">
+                            <div class="time">${new Date(s.date).toLocaleDateString('ar-EG')} - ${s.time}</div>
+                            <div class="description">${s.notes || 'لا توجد ملاحظات'}</div>
+                        </div>
+                    `;
+                });
+            } else {
+                content += '<p style="color: var(--text-light);">لا توجد جلسات مسجلة</p>';
+            }
+
+            document.getElementById('case-details-content').innerHTML = content;
+            openModal('case-details-modal');
+        }
+
+        function deleteCase(caseId) {
+            if (confirm('هل أنت متأكد من حذف هذه القضية؟')) {
+                const caseData = cases.find(c => c.id === caseId);
+                cases = cases.filter(c => c.id !== caseId);
+                localStorage.setItem('cases', JSON.stringify(cases));
+
+                addActivity('حذف قضية', `تم حذف القضية رقم ${caseData.number}`, 'danger');
+
+                loadCases();
+                loadDashboard();
+            }
+        }
+
+        function editCase(caseId) {
+            const caseData = cases.find(c => c.id === caseId);
+            if (!caseData) return;
+
+            document.getElementById('edit-case-id').value = caseData.id;
+            document.getElementById('edit-case-number').value = caseData.number;
+            document.getElementById('edit-case-type').value = caseData.type;
+            document.getElementById('edit-case-court').value = caseData.court;
+            document.getElementById('edit-case-status').value = caseData.status;
+            document.getElementById('edit-case-notes').value = caseData.notes || '';
+
+            // Populate client select
+            const select = document.getElementById('edit-case-client');
+            select.innerHTML = '<option value="">اختر العميل</option>';
+            clients.forEach(client => {
+                const selected = client.id == caseData.clientId ? 'selected' : '';
+                select.innerHTML += `<option value="${client.id}" ${selected}>${client.name}</option>`;
+            });
+
+            openModal('edit-case-modal');
+        }
+
+        function updateCase(event) {
+            event.preventDefault();
+            const caseId = parseInt(document.getElementById('edit-case-id').value);
+            const caseIndex = cases.findIndex(c => c.id === caseId);
+
+            if (caseIndex !== -1) {
+                cases[caseIndex].number = document.getElementById('edit-case-number').value;
+                cases[caseIndex].type = document.getElementById('edit-case-type').value;
+                cases[caseIndex].clientId = document.getElementById('edit-case-client').value;
+                cases[caseIndex].court = document.getElementById('edit-case-court').value;
+                cases[caseIndex].status = document.getElementById('edit-case-status').value;
+                cases[caseIndex].notes = document.getElementById('edit-case-notes').value;
+
+                localStorage.setItem('cases', JSON.stringify(cases));
+                addActivity('تعديل قضية', `تم تعديل القضية رقم ${cases[caseIndex].number}`, 'success');
+
+                closeModal('edit-case-modal');
+                loadCases();
+                loadDashboard();
+            }
+        }
+
+        // Clients Management
+        function addClient(event) {
+            event.preventDefault();
+            const newClient = {
+                id: Date.now(),
+                name: document.getElementById('client-name').value,
+                phone: document.getElementById('client-phone').value,
+                email: document.getElementById('client-email').value,
+                address: document.getElementById('client-address').value,
+                createdAt: new Date().toISOString()
+            };
+
+            clients.push(newClient);
+            localStorage.setItem('clients', JSON.stringify(clients));
+
+            addActivity('إضافة عميل', `تم إضافة العميل ${newClient.name}`, 'success');
+
+            closeModal('add-client-modal');
+            event.target.reset();
+            loadClients();
+            loadDashboard();
+        }
+
+        function loadClients() {
+            const tbody = document.getElementById('clients-tbody');
+            tbody.innerHTML = '';
+
+            clients.forEach(client => {
+                const clientCases = cases.filter(c => c.clientId == client.id);
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${client.name}</td>
+                        <td>${client.phone}</td>
+                        <td>${client.email || '-'}</td>
+                        <td>${clientCases.length}</td>
+                        <td>
+                            <button class="btn btn-sm btn-accent" onclick="editClient(${client.id})">تعديل</button>
+                            <button class="btn btn-sm btn-danger" onclick="deleteClient(${client.id})">حذف</button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function deleteClient(clientId) {
+            if (confirm('هل أنت متأكد من حذف هذا العميل؟')) {
+                const client = clients.find(c => c.id === clientId);
+                clients = clients.filter(c => c.id !== clientId);
+                localStorage.setItem('clients', JSON.stringify(clients));
+
+                addActivity('حذف عميل', `تم حذف العميل ${client.name}`, 'danger');
+
+                loadClients();
+                loadDashboard();
+            }
+        }
+
+        function editClient(clientId) {
+            const client = clients.find(c => c.id === clientId);
+            if (!client) return;
+
+            document.getElementById('edit-client-id').value = client.id;
+            document.getElementById('edit-client-name').value = client.name;
+            document.getElementById('edit-client-phone').value = client.phone;
+            document.getElementById('edit-client-email').value = client.email || '';
+            document.getElementById('edit-client-address').value = client.address || '';
+
+            openModal('edit-client-modal');
+        }
+
+        function updateClient(event) {
+            event.preventDefault();
+            const clientId = parseInt(document.getElementById('edit-client-id').value);
+            const clientIndex = clients.findIndex(c => c.id === clientId);
+
+            if (clientIndex !== -1) {
+                clients[clientIndex].name = document.getElementById('edit-client-name').value;
+                clients[clientIndex].phone = document.getElementById('edit-client-phone').value;
+                clients[clientIndex].email = document.getElementById('edit-client-email').value;
+                clients[clientIndex].address = document.getElementById('edit-client-address').value;
+
+                localStorage.setItem('clients', JSON.stringify(clients));
+                addActivity('تعديل عميل', `تم تعديل بيانات العميل ${clients[clientIndex].name}`, 'success');
+
+                closeModal('edit-client-modal');
+                loadClients();
+                loadDashboard();
+            }
+        }
+
+        function populateClientSelect() {
+            const select = document.getElementById('case-client');
+            select.innerHTML = '<option value="">اختر العميل</option>';
+            clients.forEach(client => {
+                select.innerHTML += `<option value="${client.id}">${client.name}</option>`;
+            });
+        }
+
+        function searchClients(query) {
+            const tbody = document.getElementById('clients-tbody');
+            const filtered = clients.filter(client =>
+                client.name.includes(query) ||
+                client.phone.includes(query) ||
+                (client.email && client.email.includes(query))
+            );
+
+            tbody.innerHTML = '';
+            filtered.forEach(client => {
+                const clientCases = cases.filter(c => c.clientId == client.id);
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${client.name}</td>
+                        <td>${client.phone}</td>
+                        <td>${client.email || '-'}</td>
+                        <td>${clientCases.length}</td>
+                        <td>
+                            <button class="btn btn-sm btn-accent" onclick="editClient(${client.id})">تعديل</button>
+                            <button class="btn btn-sm btn-danger" onclick="deleteClient(${client.id})">حذف</button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        // Sessions Management
+        function addSession(event) {
+            event.preventDefault();
+            const newSession = {
+                id: Date.now(),
+                caseId: document.getElementById('session-case').value,
+                date: document.getElementById('session-date').value,
+                time: document.getElementById('session-time').value,
+                notes: document.getElementById('session-notes').value,
+                createdAt: new Date().toISOString()
+            };
+
+            sessions.push(newSession);
+            localStorage.setItem('sessions', JSON.stringify(sessions));
+
+            const caseData = cases.find(c => c.id == newSession.caseId);
+            addActivity('إضافة جلسة', `تم إضافة جلسة للقضية ${caseData.number}`, 'success');
+
+            closeModal('add-session-modal');
+            event.target.reset();
+            loadSessions();
+            loadDashboard();
+        }
+
+        function loadSessions() {
+            const container = document.getElementById('sessions-list');
+            container.innerHTML = '';
+
+            const sortedSessions = sessions.sort((a, b) => new Date(a.date) - new Date(b.date));
+
+            sortedSessions.forEach(session => {
+                const caseData = cases.find(c => c.id == session.caseId);
+                const sessionDate = new Date(session.date);
+                const today = new Date();
+                const isPast = sessionDate < today;
+
+                container.innerHTML += `
+                    <div class="activity-item ${isPast ? '' : 'activity-warning'}">
+                        <div class="time">${sessionDate.toLocaleDateString('ar-EG')} - ${session.time}</div>
+                        <div class="description">
+                            <strong>القضية:</strong> ${caseData ? caseData.number : '-'}<br>
+                            <strong>الملاحظات:</strong> ${session.notes || 'لا توجد ملاحظات'}
+                        </div>
+                        <button class="btn btn-sm btn-danger" style="margin-top: 10px;" onclick="deleteSession(${session.id})">حذف</button>
+                    </div>
+                `;
+            });
+        }
+
+        function deleteSession(sessionId) {
+            if (confirm('هل أنت متأكد من حذف هذه الجلسة؟')) {
+                sessions = sessions.filter(s => s.id !== sessionId);
+                localStorage.setItem('sessions', JSON.stringify(sessions));
+
+                addActivity('حذف جلسة', 'تم حذف جلسة', 'danger');
+
+                loadSessions();
+                loadDashboard();
+            }
+        }
+
+        function populateCaseSelect() {
+            const select = document.getElementById('session-case');
+            select.innerHTML = '<option value="">اختر القضية</option>';
+            cases.forEach(c => {
+                select.innerHTML += `<option value="${c.id}">${c.number}</option>`;
+            });
+        }
+
+        // Activity Log
+        function addActivity(type, description, level = 'normal') {
+            const activity = {
+                id: Date.now(),
+                type,
+                description,
+                level,
+                timestamp: new Date().toISOString()
+            };
+
+            activities.unshift(activity);
+            if (activities.length > 100) activities.pop();
+            localStorage.setItem('activities', JSON.stringify(activities));
+
+            loadActivities();
+
+            // Visual feedback - glow the activity nav item
+            const navItems = document.querySelectorAll('.nav-item');
+            navItems.forEach(item => {
+                if (item.getAttribute('onclick') && item.getAttribute('onclick').includes('activity')) {
+                    const color = level === 'danger' ? 'rgba(244, 67, 54, 0.6)' :
+                        level === 'warning' ? 'rgba(255, 152, 0, 0.6)' :
+                            'rgba(212, 175, 55, 0.6)';
+                    item.style.boxShadow = `0 0 30px ${color}`;
+                    setTimeout(() => item.style.boxShadow = '', 2000);
+                }
+            });
+        }
+
+        function loadActivities() {
+            const container = document.getElementById('activity-log');
+            const recentContainer = document.getElementById('recent-activities');
+
+            let html = '';
+            activities.forEach(activity => {
+                const levelClass = activity.level === 'warning' ? 'activity-warning' :
+                    activity.level === 'danger' ? 'activity-danger' : '';
+
+                html += `
+                    <div class="activity-item ${levelClass}">
+                        <div class="time">${new Date(activity.timestamp).toLocaleString('ar-EG')}</div>
+                        <div class="description"><strong>${activity.type}:</strong> ${activity.description}</div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html || '<p style="color: var(--text-light);">لا توجد أنشطة</p>';
+            recentContainer.innerHTML = activities.slice(0, 5).map(activity => {
+                const levelClass = activity.level === 'warning' ? 'activity-warning' :
+                    activity.level === 'danger' ? 'activity-danger' : '';
+                return `
+                    <div class="activity-item ${levelClass}">
+                        <div class="time">${new Date(activity.timestamp).toLocaleString('ar-EG')}</div>
+                        <div class="description"><strong>${activity.type}:</strong> ${activity.description}</div>
+                    </div>
+                `;
+            }).join('') || '<p style="color: var(--text-light);">لا توجد أنشطة</p>';
+        }
+
+        // Dashboard
+        function loadDashboard() {
+            document.getElementById('total-cases').textContent = cases.length;
+            document.getElementById('active-cases').textContent = cases.filter(c => c.status === 'نشطة').length;
+            document.getElementById('total-clients').textContent = clients.length;
+
+            const today = new Date();
+            const upcoming = sessions.filter(s => new Date(s.date) >= today);
+            document.getElementById('upcoming-sessions').textContent = upcoming.length;
+
+            const upcomingList = document.getElementById('upcoming-sessions-list');
+            if (upcoming.length > 0) {
+                upcomingList.innerHTML = upcoming.slice(0, 5).map(session => {
+                    const caseData = cases.find(c => c.id == session.caseId);
+                    return `
+                        <div class="activity-item activity-warning">
+                            <div class="time">${new Date(session.date).toLocaleDateString('ar-EG')} - ${session.time}</div>
+                            <div class="description">
+                                <strong>القضية:</strong> ${caseData ? caseData.number : '-'}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } else {
+                upcomingList.innerHTML = '<p style="color: var(--text-light);">لا توجد جلسات قادمة</p>';
+            }
+        }
+
+        // Notifications
+        function checkUpcomingSessions() {
+            const today = new Date();
+            const tomorrow = new Date(today);
+            tomorrow.setDate(tomorrow.getDate() + 1);
+
+            sessions.forEach(session => {
+                const sessionDate = new Date(session.date);
+                if (sessionDate.toDateString() === tomorrow.toDateString()) {
+                    const caseData = cases.find(c => c.id == session.caseId);
+                    addNotification('جلسة قادمة', `جلسة القضية ${caseData.number} غداً`, 'warning');
+                }
+            });
+        }
+
+        function addNotification(title, message, type = 'info') {
+            const notification = {
+                id: Date.now(),
+                title,
+                message,
+                type,
+                read: false,
+                timestamp: new Date().toISOString()
+            };
+
+            notifications.unshift(notification);
+            localStorage.setItem('notifications', JSON.stringify(notifications));
+            loadNotifications();
+        }
+
+        function loadNotifications() {
+            const unreadCount = notifications.filter(n => !n.read).length;
+            document.getElementById('notif-count').textContent = unreadCount;
+
+            const list = document.getElementById('notifications-list');
+            list.innerHTML = notifications.map(n => `
+                <div class="notification-item ${n.read ? '' : 'unread'}" onclick="markAsRead(${n.id})">
+                    <strong>${n.title}</strong>
+                    <p style="font-size: 13px; color: var(--text-light); margin: 5px 0;">${n.message}</p>
+                    <small style="color: var(--text-light);">${new Date(n.timestamp).toLocaleString('ar-EG')}</small>
+                </div>
+            `).join('') || '<p style="padding: 15px; color: var(--text-light);">لا توجد تنبيهات</p>';
+        }
+
+        function toggleNotifications() {
+            document.getElementById('notification-panel').classList.toggle('active');
+        }
+
+        function markAsRead(notifId) {
+            const notif = notifications.find(n => n.id === notifId);
+            if (notif) {
+                notif.read = true;
+                localStorage.setItem('notifications', JSON.stringify(notifications));
+                loadNotifications();
+            }
+        }
+
+        // Voice Recording (Placeholder)
+        let isRecording = false;
+        function toggleRecording() {
+            isRecording = !isRecording;
+            const btn = document.getElementById('record-btn');
+            const status = document.getElementById('recording-status');
+
+            if (isRecording) {
+                btn.classList.add('recording');
+                status.textContent = 'جاري التسجيل...';
+                addActivity('تسجيل صوتي', 'بدء تسجيل تقرير صوتي', 'normal');
+            } else {
+                btn.classList.remove('recording');
+                status.textContent = 'اضغط للتسجيل';
+                document.getElementById('voice-text').value = 'مثال: القضية اتأجلت عشان الخصم ما حضرش';
+                document.getElementById('legal-text').value = normalizeToLegal('القضية اتأجلت عشان الخصم ما حضرش');
+            }
+        }
+
+        function normalizeToLegal(text) {
+            const replacements = {
+                // التأجيل والحضور
+                'اتأجلت': 'تم تأجيل نظر القضية',
+                'اتأجل': 'تم التأجيل',
+                'ما حضرش': 'لعدم حضور',
+                'ماحضرش': 'لعدم حضور',
+                'حضر': 'تم الحضور',
+                'غاب': 'تغيب عن الحضور',
+
+                // الأطراف
+                'الخصم': 'الطرف الآخر',
+                'الخصوم': 'الأطراف الأخرى',
+                'موكلي': 'موكلي',
+                'موكلنا': 'موكلنا',
+
+                // الأسباب
+                'عشان': 'بسبب',
+                'علشان': 'بسبب',
+                'بسبب': 'بسبب',
+                'لأن': 'نظراً لأن',
+
+                // الأحكام
+                'اتحكم': 'صدر الحكم',
+                'الحكم': 'الحكم',
+                'كسبنا': 'تم الحكم لصالحنا',
+                'خسرنا': 'تم الحكم ضدنا',
+                'ربحنا': 'تم الحكم لصالحنا',
+                'اتبرأ': 'تمت البراءة',
+                'اتحبس': 'صدر حكم بالحبس',
+
+                // الإجراءات
+                'قدمنا': 'تم تقديم',
+                'رفعنا': 'تم رفع',
+                'طعنا': 'تم الطعن',
+                'استأنفنا': 'تم الاستئناف',
+                'اعترضنا': 'تم الاعتراض',
+
+                // المستندات
+                'الورق': 'المستندات',
+                'الأوراق': 'المستندات',
+                'المذكرة': 'المذكرة',
+                'الدفاع': 'مذكرة الدفاع',
+
+                // الوقت
+                'النهاردة': 'اليوم',
+                'امبارح': 'أمس',
+                'بكرة': 'غداً',
+                'الأسبوع الجاي': 'الأسبوع القادم',
+                'الشهر الجاي': 'الشهر القادم',
+
+                // عبارات شائعة
+                'مش': 'لم',
+                'ماكانش': 'لم يكن',
+                'كان': 'كان',
+                'هيكون': 'سيكون',
+                'هنعمل': 'سنقوم بـ',
+                'عملنا': 'قمنا بـ',
+                'لازم': 'يجب',
+                'ممكن': 'يمكن',
+
+                // المحكمة
+                'القاضي': 'السيد القاضي',
+                'المحكمة': 'المحكمة',
+                'الجلسة': 'الجلسة',
+                'الدائرة': 'الدائرة'
+            };
+
+            let legal = text;
+            for (let [key, value] of Object.entries(replacements)) {
+                legal = legal.replace(new RegExp(key, 'gi'), value);
+            }
+
+            return legal + '.';
+        }
+
+        function saveVoiceReport() {
+            const voiceText = document.getElementById('voice-text').value;
+            const legalText = document.getElementById('legal-text').value;
+
+            if (voiceText && legalText) {
+                addActivity('حفظ تقرير صوتي', 'تم حفظ تقرير صوتي جديد', 'success');
+                alert('تم حفظ التقرير بنجاح');
+                document.getElementById('voice-text').value = '';
+                document.getElementById('legal-text').value = '';
+            } else {
+                alert('يرجى تسجيل التقرير أولاً');
+            }
+        }
+
+        // Reports & PDF Export
+        function generateReport(type) {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+
+            let content = '';
+            let title = '';
+
+            switch (type) {
+                case 'cases':
+                    title = 'تقرير القضايا';
+                    content = `عدد القضايا: ${cases.length}\nالقضايا النشطة: ${cases.filter(c => c.status === 'نشطة').length}`;
+                    break;
+                case 'sessions':
+                    title = 'تقرير الجلسات';
+                    content = `عدد الجلسات: ${sessions.length}`;
+                    break;
+                case 'activity':
+                    title = 'تقرير الأنشطة';
+                    content = `عدد الأنشطة: ${activities.length}`;
+                    break;
+                case 'monthly':
+                    title = 'التقرير الشهري';
+                    content = `القضايا: ${cases.length}\nالعملاء: ${clients.length}\nالجلسات: ${sessions.length}`;
+                    break;
+            }
+
+            doc.text(title, 20, 20);
+            doc.text(content, 20, 40);
+            doc.save(`${title}.pdf`);
+
+            addActivity('تصدير تقرير', `تم تصدير ${title}`, 'success');
+        }
+
+        function printReport(type) {
+            let title = '';
+            let content = '';
+            const today = new Date().toLocaleDateString('ar-EG');
+            const officeName = settings.officeName || 'مكتب المحاماة';
+
+            switch (type) {
+                case 'cases':
+                    title = 'تقرير القضايا';
+                    content = `
+                        <h3>إحصائيات القضايا</h3>
+                        <p><strong>إجمالي القضايا:</strong> ${cases.length}</p>
+                        <p><strong>القضايا النشطة:</strong> ${cases.filter(c => c.status === 'نشطة').length}</p>
+                        <p><strong>القضايا المعلقة:</strong> ${cases.filter(c => c.status === 'معلقة').length}</p>
+                        <p><strong>القضايا المغلقة:</strong> ${cases.filter(c => c.status === 'مغلقة').length}</p>
+                        <hr>
+                        <h3>تفاصيل القضايا</h3>
+                        <table border="1" cellpadding="8" style="width: 100%; border-collapse: collapse;">
+                            <thead>
+                                <tr style="background: #f5f5f0;">
+                                    <th>رقم القضية</th>
+                                    <th>النوع</th>
+                                    <th>المحكمة</th>
+                                    <th>الحالة</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${cases.map(c => `
+                                    <tr>
+                                        <td>${c.number}</td>
+                                        <td>${c.type}</td>
+                                        <td>${c.court}</td>
+                                        <td>${c.status}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    `;
+                    break;
+
+                case 'sessions':
+                    title = 'تقرير الجلسات';
+                    const upcomingSessions = sessions.filter(s => new Date(s.date) >= new Date());
+                    const pastSessions = sessions.filter(s => new Date(s.date) < new Date());
+
+                    content = `
+                        <h3>إحصائيات الجلسات</h3>
+                        <p><strong>إجمالي الجلسات:</strong> ${sessions.length}</p>
+                        <p><strong>الجلسات القادمة:</strong> ${upcomingSessions.length}</p>
+                        <p><strong>الجلسات السابقة:</strong> ${pastSessions.length}</p>
+                        <hr>
+                        <h3>الجلسات القادمة</h3>
+                        <table border="1" cellpadding="8" style="width: 100%; border-collapse: collapse;">
+                            <thead>
+                                <tr style="background: #f5f5f0;">
+                                    <th>التاريخ</th>
+                                    <th>الوقت</th>
+                                    <th>رقم القضية</th>
+                                    <th>الملاحظات</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${upcomingSessions.map(s => {
+                        const caseData = cases.find(c => c.id == s.caseId);
+                        return `
+                                        <tr>
+                                            <td>${new Date(s.date).toLocaleDateString('ar-EG')}</td>
+                                            <td>${s.time}</td>
+                                            <td>${caseData ? caseData.number : '-'}</td>
+                                            <td>${s.notes || '-'}</td>
+                                        </tr>
+                                    `;
+                    }).join('')}
+                            </tbody>
+                        </table>
+                    `;
+                    break;
+
+                case 'clients':
+                    title = 'تقرير العملاء';
+                    content = `
+                        <h3>إحصائيات العملاء</h3>
+                        <p><strong>إجمالي العملاء:</strong> ${clients.length}</p>
+                        <hr>
+                        <h3>قائمة العملاء</h3>
+                        <table border="1" cellpadding="8" style="width: 100%; border-collapse: collapse;">
+                            <thead>
+                                <tr style="background: #f5f5f0;">
+                                    <th>الاسم</th>
+                                    <th>رقم الهاتف</th>
+                                    <th>البريد الإلكتروني</th>
+                                    <th>عدد القضايا</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${clients.map(client => {
+                        const clientCases = cases.filter(c => c.clientId == client.id);
+                        return `
+                                        <tr>
+                                            <td>${client.name}</td>
+                                            <td>${client.phone}</td>
+                                            <td>${client.email || '-'}</td>
+                                            <td>${clientCases.length}</td>
+                                        </tr>
+                                    `;
+                    }).join('')}
+                            </tbody>
+                        </table>
+                    `;
+                    break;
+
+                case 'activity':
+                    title = 'سجل الأنشطة';
+                    content = `
+                        <h3>آخر 50 نشاط</h3>
+                        <table border="1" cellpadding="8" style="width: 100%; border-collapse: collapse;">
+                            <thead>
+                                <tr style="background: #f5f5f0;">
+                                    <th>التاريخ والوقت</th>
+                                    <th>النوع</th>
+                                    <th>الوصف</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${activities.slice(0, 50).map(activity => `
+                                    <tr>
+                                        <td>${new Date(activity.timestamp).toLocaleString('ar-EG')}</td>
+                                        <td>${activity.type}</td>
+                                        <td>${activity.description}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    `;
+                    break;
+            }
+
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`
+                <!DOCTYPE html>
+                <html lang="ar" dir="rtl">
+                <head>
+                    <meta charset="UTF-8">
+                    <title>${title}</title>
+                    <style>
+                        body {
+                            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                            padding: 40px;
+                            direction: rtl;
+                        }
+                        h1, h2, h3 {
+                            color: #1a4d2e;
+                        }
+                        table {
+                            width: 100%;
+                            border-collapse: collapse;
+                            margin: 20px 0;
+                        }
+                        th, td {
+                            padding: 10px;
+                            text-align: right;
+                            border: 1px solid #ddd;
+                        }
+                        th {
+                            background: #f5f5f0;
+                            font-weight: bold;
+                        }
+                        .header {
+                            text-align: center;
+                            margin-bottom: 30px;
+                            border-bottom: 3px solid #d4af37;
+                            padding-bottom: 20px;
+                        }
+                        .footer {
+                            margin-top: 40px;
+                            text-align: center;
+                            font-size: 12px;
+                            color: #666;
+                        }
+                        @media print {
+                            body { padding: 20px; }
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div class="header">
+                        <h1>⚖️ ${officeName}</h1>
+                        <h2>${title}</h2>
+                        <p>تاريخ الطباعة: ${today}</p>
+                    </div>
+                    ${content}
+                    <div class="footer">
+                        <p>تم الإنشاء بواسطة نظام المحامي الذكي - Smart Lawyer OS</p>
+                    </div>
+                </body>
+                </html>
+            `);
+
+            printWindow.document.close();
+            setTimeout(() => {
+                printWindow.print();
+            }, 500);
+
+            addActivity('طباعة تقرير', `تم طباعة ${title}`, 'success');
+        }
+
+        // Settings
+        function saveSettings() {
+            settings = {
+                officeName: document.getElementById('office-name').value,
+                officeAddress: document.getElementById('office-address').value,
+                officePhone: document.getElementById('office-phone').value
+            };
+
+            localStorage.setItem('settings', JSON.stringify(settings));
+            addActivity('حفظ إعدادات', 'تم حفظ الإعدادات', 'success');
+            alert('تم حفظ الإعدادات بنجاح');
+        }
+
+        function loadSettings() {
+            if (settings.officeName) {
+                document.getElementById('office-name').value = settings.officeName;
+                document.getElementById('office-address').value = settings.officeAddress;
+                document.getElementById('office-phone').value = settings.officePhone;
+            }
+        }
+
+        // Data Import/Export
+        function exportData() {
+            const data = {
+                cases,
+                clients,
+                sessions,
+                activities,
+                notifications,
+                settings
+            };
+
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `lawyer-data-${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+
+            addActivity('تصدير بيانات', 'تم تصدير جميع البيانات', 'success');
+        }
+
+        function importData(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    try {
+                        const data = JSON.parse(e.target.result);
+                        cases = data.cases || [];
+                        clients = data.clients || [];
+                        sessions = data.sessions || [];
+                        activities = data.activities || [];
+                        notifications = data.notifications || [];
+                        settings = data.settings || {};
+
+                        localStorage.setItem('cases', JSON.stringify(cases));
+                        localStorage.setItem('clients', JSON.stringify(clients));
+                        localStorage.setItem('sessions', JSON.stringify(sessions));
+                        localStorage.setItem('activities', JSON.stringify(activities));
+                        localStorage.setItem('notifications', JSON.stringify(notifications));
+                        localStorage.setItem('settings', JSON.stringify(settings));
+
+                        alert('تم استيراد البيانات بنجاح');
+                        location.reload();
+                    } catch (error) {
+                        alert('خطأ في استيراد البيانات');
+                    }
+                };
+                reader.readAsText(file);
+            }
+
+            function convertToLegal() {
+                const voiceText = document.getElementById('voice-text').value;
+                if (voiceText.trim()) {
+                    const legalText = normalizeToLegal(voiceText);
+                    document.getElementById('legal-text').value = legalText;
+                } else {
+                    alert('يرجى إدخال نص أولاً');
+                }
+            }
+
+            let autoConvertTimeout;
+            function autoConvertToLegal() {
+                clearTimeout(autoConvertTimeout);
+                autoConvertTimeout = setTimeout(() => {
+                    const voiceText = document.getElementById('voice-text').value;
+                    if (voiceText.trim()) {
+                        const legalText = normalizeToLegal(voiceText);
+                        document.getElementById('legal-text').value = legalText;
+                    }
+                }, 1000); // تحويل تلقائي بعد ثانية من التوقف عن الكتابة
+            }
+        }
+
+        // Close modals on outside click
+        window.onclick = function (event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.classList.remove('active');
+            }
+        }
+    </script>
+</body>
+
+</html>
